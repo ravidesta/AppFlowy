@@ -1,0 +1,205 @@
+{
+  "name": "Resonance Vault — Portfolio Database Template",
+  "version": "1.0.0",
+  "description": "AppFlowy database template for GitHub repository portfolios managed by Resonance Vault",
+  "database": {
+    "name": "Repository Portfolios",
+    "fields": [
+      {
+        "name": "Name",
+        "type": "RichText",
+        "isPrimary": true,
+        "description": "Repository name"
+      },
+      {
+        "name": "Callsign",
+        "type": "RichText",
+        "description": "Operation: <name> designation"
+      },
+      {
+        "name": "Status",
+        "type": "SingleSelect",
+        "options": [
+          { "name": "Active", "color": "Green" },
+          { "name": "Paused", "color": "Yellow" },
+          { "name": "Archived", "color": "Gray" }
+        ]
+      },
+      {
+        "name": "Language",
+        "type": "SingleSelect",
+        "options": [
+          { "name": "JavaScript", "color": "Yellow" },
+          { "name": "TypeScript", "color": "Blue" },
+          { "name": "Python", "color": "LightBlue" },
+          { "name": "Go", "color": "Aqua" },
+          { "name": "Rust", "color": "Orange" },
+          { "name": "Dart", "color": "Blue" },
+          { "name": "Java", "color": "Orange" },
+          { "name": "C++", "color": "Blue" },
+          { "name": "Ruby", "color": "Red" },
+          { "name": "Shell", "color": "Green" },
+          { "name": "Markdown", "color": "Blue" }
+        ]
+      },
+      {
+        "name": "Original URL",
+        "type": "URL",
+        "description": "GitHub repository URL"
+      },
+      {
+        "name": "Upload Date",
+        "type": "DateTime",
+        "dateFormat": "yyyy-MM-dd",
+        "timeFormat": "HH:mm"
+      },
+      {
+        "name": "Last Sync",
+        "type": "DateTime",
+        "dateFormat": "yyyy-MM-dd",
+        "timeFormat": "HH:mm"
+      },
+      {
+        "name": "Stars",
+        "type": "Number",
+        "format": "Num"
+      },
+      {
+        "name": "Forks",
+        "type": "Number",
+        "format": "Num"
+      },
+      {
+        "name": "Open Issues",
+        "type": "Number",
+        "format": "Num"
+      },
+      {
+        "name": "License",
+        "type": "RichText"
+      },
+      {
+        "name": "Topics",
+        "type": "MultiSelect",
+        "description": "Repository topics/tags"
+      },
+      {
+        "name": "Visibility",
+        "type": "SingleSelect",
+        "options": [
+          { "name": "Public", "color": "Green" },
+          { "name": "Private", "color": "Red" }
+        ]
+      },
+      {
+        "name": "Size (MB)",
+        "type": "Number",
+        "format": "Num"
+      },
+      {
+        "name": "Project Hash",
+        "type": "RichText",
+        "description": "SHA-256 hash of project contents"
+      },
+      {
+        "name": "Kopia Snapshot ID",
+        "type": "RichText",
+        "description": "Latest Kopia backup snapshot ID"
+      },
+      {
+        "name": "Secrets",
+        "type": "RichText",
+        "description": "Encrypted secrets field (API keys, tokens)"
+      },
+      {
+        "name": "Notes",
+        "type": "RichText",
+        "description": "Project notes and documentation"
+      },
+      {
+        "name": "Backed Up",
+        "type": "Checkbox",
+        "description": "Whether the latest version is backed up"
+      }
+    ],
+    "views": [
+      {
+        "name": "Gallery",
+        "type": "Grid",
+        "description": "Database view of all portfolios"
+      },
+      {
+        "name": "Calendar Ledger",
+        "type": "Calendar",
+        "dateField": "Last Sync",
+        "description": "Calendar view tracking sync dates"
+      },
+      {
+        "name": "Status Board",
+        "type": "Board",
+        "groupField": "Status",
+        "description": "Kanban board grouped by portfolio status"
+      }
+    ]
+  },
+  "pages": {
+    "description": "Each portfolio gets its own page with embedded database row, notes, calendar, and file slots",
+    "template": {
+      "sections": [
+        { "type": "heading", "level": 1, "content": "{callsign}" },
+        { "type": "heading", "level": 2, "content": "{name}" },
+        { "type": "paragraph", "content": "{description}" },
+        { "type": "divider" },
+        { "type": "heading", "level": 3, "content": "Properties" },
+        { "type": "database_reference", "source": "self" },
+        { "type": "heading", "level": 3, "content": "Landing Page" },
+        { "type": "paragraph", "content": "{notes}" },
+        { "type": "heading", "level": 3, "content": "File Slots" },
+        { "type": "table", "headers": ["Slot", "Files"], "rows": [
+          ["Source Code", "{files.source}"],
+          ["Design Files", "{files.design}"],
+          ["Documentation", "{files.docs}"],
+          ["Configuration", "{files.config}"],
+          ["Assets", "{files.asset}"],
+          ["Build Artifacts", "{files.build}"],
+          ["Tests", "{files.test}"]
+        ]},
+        { "type": "heading", "level": 3, "content": "Calendar / Ledger" },
+        { "type": "calendar_embed", "source": "calendar_entries" },
+        { "type": "heading", "level": 3, "content": "Collaborators" },
+        { "type": "list", "content": "{collaborators}" },
+        { "type": "heading", "level": 3, "content": "Secrets" },
+        { "type": "paragraph", "content": "Encrypted fields — manage via Resonance Vault" },
+        { "type": "divider" },
+        { "type": "paragraph", "content": "Origin: {original_url} · Uploaded: {uploaded_at}" }
+      ]
+    }
+  },
+  "kopia_integration": {
+    "description": "Intuitive Kopia backup settings applied to each portfolio",
+    "defaults": {
+      "compression": "zstd",
+      "snapshot_interval": "6h",
+      "retention_daily": 7,
+      "retention_weekly": 4,
+      "retention_monthly": 12,
+      "auto_backup_on_sync": true
+    }
+  },
+  "calendar_ledger": {
+    "description": "Calendar serving as a ledger for all changes",
+    "event_types": [
+      { "type": "upload", "color": "#59C9A5", "label": "Upload" },
+      { "type": "sync", "color": "#7B8CDE", "label": "Sync" },
+      { "type": "change", "color": "#F4A261", "label": "Change" },
+      { "type": "backup", "color": "#4ECDC4", "label": "Backup" },
+      { "type": "restore", "color": "#EF6461", "label": "Restore" },
+      { "type": "bitstamp", "color": "#C5A059", "label": "Bitstamp Anchor" }
+    ],
+    "bitstamp_sources": [
+      "openbitstamp.org",
+      "opentimestamps.org",
+      "originstamp.com"
+    ]
+  }
+}
