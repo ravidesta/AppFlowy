@@ -60,7 +60,7 @@ else
    echo "Switched to Flutter version 3.27.4"
 fi
 
-# Enable linux desktop
+# Enable macOS desktop
 flutter config --enable-macos-desktop
 
 # Fix any problems reported by flutter doctor
@@ -72,9 +72,14 @@ git config core.hooksPath .githooks
 
 # Install go-gitlint
 printMessage "Installing go-gitlint."
-GOLINT_FILENAME="go-gitlint_1.1.0_osx_x86_64.tar.gz"
+ARCH=$(uname -m)
+if [ "$ARCH" = "arm64" ] || [ "$ARCH" = "aarch64" ]; then
+   GOLINT_FILENAME="go-gitlint_1.1.0_osx_arm64.tar.gz"
+else
+   GOLINT_FILENAME="go-gitlint_1.1.0_osx_x86_64.tar.gz"
+fi
 curl -L https://github.com/llorllale/go-gitlint/releases/download/1.1.0/${GOLINT_FILENAME} --output ${GOLINT_FILENAME}
-tar -zxv --directory .githooks/. -f ${GOLINT_FILENAME} gitlint
+tar -xzf ${GOLINT_FILENAME} -C .githooks/. gitlint
 rm ${GOLINT_FILENAME}
 
 # Change to the frontend directory
